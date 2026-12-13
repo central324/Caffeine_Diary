@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const id = ++insightRequestId;
     const controller = new AbortController();
     insightController = controller;
-    const timer = setTimeout(() => controller.abort(), 20000);
+    const timer = setTimeout(() => controller.abort(), 30000); // 서버 리포트 제한(25초)보다 길게
     insightButton.disabled = true;
     byId('insight-result').hidden = true;
     byId('insight-result').setAttribute('aria-busy', 'true');
