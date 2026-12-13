@@ -317,8 +317,8 @@ PR은 다음 양식에 맞춰 작성합니다.
 ## 4. 설치 및 실행 방법
 ```bash
 # 레포지토리 클론
-git clone https://github.com/windstar1478/oss2026.git
-cd oss2026
+git clone https://github.com/windstar1478/Caffeine_Diary.git
+cd Caffeine_Diary
 
 # 의존성 설치
 npm install
