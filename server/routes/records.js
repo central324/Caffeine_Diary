@@ -16,6 +16,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { validateIntake, validateSleep, isValidDate } = require('../../shared/validators');
+const { normalizeParsedIntake, ParseFormatError } = require('../../shared/parseIntake');
+const { isLlmConfigured, parseIntakeText, LlmError } = require('../services/llmService');
 
 const router = express.Router();
 
@@ -122,6 +124,66 @@ router.post('/records', (req, res, next) => {
     return res.status(201).json(record);
   } catch (err) {
     return next(err);
+  }
+});
+
+// ------------------------------------------------------------
+// 자연어 섭취 기록 파싱 (LLM) — 저장하지 않고 확인용 후보만 돌려줌
+//   GET  /api/records/parse/status  → { enabled }
+//   POST /api/records/parse { text } → { items, warnings }
+// 실패하면 code와 fallback: 'manual'을 돌려줘 화면이 직접 선택으로 안내한다.
+// ------------------------------------------------------------
+
+const PARSE_TEXT_MAX = 300;
+const PARSE_LIMIT_PER_MINUTE = 10; // 무료 LLM 사용량 보호용 (서버 전체 기준)
+const parseRequestTimes = [];
+
+const LLM_ERROR_RESPONSES = {
+  NOT_CONFIGURED: [503, '자연어 입력이 아직 설정되지 않았습니다.'],
+  RATE_LIMITED: [429, '요청이 많아 자연어 분석을 잠시 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.'],
+  TIMEOUT: [504, '자연어 분석이 너무 오래 걸려 중단했습니다.'],
+  BAD_OUTPUT: [502, '문장을 해석하지 못했습니다. 조금 더 구체적으로 적어 보세요.'],
+  AUTH: [502, '자연어 분석 서비스에 연결하지 못했습니다.'],
+  CONFIG: [502, '자연어 분석 서비스에 연결하지 못했습니다.'],
+  UPSTREAM: [502, '자연어 분석 서비스에 연결하지 못했습니다.'],
+};
+
+function takeParseSlot(now = Date.now()) {
+  while (parseRequestTimes.length > 0 && now - parseRequestTimes[0] > 60 * 1000) parseRequestTimes.shift();
+  if (parseRequestTimes.length >= PARSE_LIMIT_PER_MINUTE) return false;
+  parseRequestTimes.push(now);
+  return true;
+}
+
+router.get('/records/parse/status', (req, res) => {
+  res.json({ enabled: isLlmConfigured() });
+});
+
+router.post('/records/parse', async (req, res, next) => {
+  const text = req.body && typeof req.body.text === 'string' ? req.body.text.trim() : '';
+  if (text === '' || text.length > PARSE_TEXT_MAX) {
+    return res.status(400).json({ error: `문장을 1~${PARSE_TEXT_MAX}자로 입력해 주세요.`, code: 'INVALID_TEXT' });
+  }
+  if (!isLlmConfigured()) {
+    const [status, error] = LLM_ERROR_RESPONSES.NOT_CONFIGURED;
+    return res.status(status).json({ error, code: 'NOT_CONFIGURED', fallback: 'manual' });
+  }
+  if (!takeParseSlot()) {
+    const [status, error] = LLM_ERROR_RESPONSES.RATE_LIMITED;
+    return res.status(status).json({ error, code: 'RATE_LIMITED', fallback: 'manual' });
+  }
+
+  try {
+    const drinks = readJsonArray(DRINKS_PATH);
+    const now = new Date();
+    const raw = await parseIntakeText(text, drinks, { now });
+    return res.json(normalizeParsedIntake(raw, drinks, now));
+  } catch (err) {
+    const code = err instanceof LlmError ? err.code : err instanceof ParseFormatError ? 'BAD_OUTPUT' : null;
+    if (!code) return next(err);
+    console.warn(`[records/parse] ${code}: ${err.message}`);
+    const [status, error] = LLM_ERROR_RESPONSES[code] || LLM_ERROR_RESPONSES.UPSTREAM;
+    return res.status(status).json({ error, code, fallback: 'manual' });
   }
 });
 
