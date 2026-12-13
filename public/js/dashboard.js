@@ -49,7 +49,20 @@ document.addEventListener('DOMContentLoaded', () => {
       byId('insight-status').textContent = data.mode === 'ai' ? `${week.startDate} ~ ${week.endDate} 분석 완료` : 'AI 분석을 사용할 수 없어 계산된 통계로 기본 요약을 표시합니다.';
     } catch (error) {
       if (id !== insightRequestId) return;
-      byId('insight-status').textContent = error.name === 'AbortError' ? '응답이 지연되고 있습니다. 잠시 후 다시 시도해 주세요.' : error.message;
+      // 서버 연결 자체가 끊겨도 이미 화면에 받은 통계로 요약을 제공합니다.
+      const parts = [`${week.startDate} ~ ${week.endDate}의 표시된 기록 ${week.days.length}일 기준입니다.`];
+      if (week.averageCutoff) parts.push(`개운함 4점 이상인 날의 평균 마지막 섭취 시각은 ${week.averageCutoff}입니다.`);
+      for (const [key, label] of [['after18', '18시 이후 섭취한 날'], ['noAfter18', '18시 이후 섭취가 없는 날']]) {
+        const group = week.difficultyRates[key];
+        parts.push(group.totalDays ? `${label}은 ${group.totalDays}일 중 ${group.difficultDays}일 입면이 어려웠습니다(${group.rate}%).` : `${label}의 비교 자료는 없습니다.`);
+      }
+      byId('insight-mode').textContent = `${currentSource === 'sample' ? '가상 샘플 · ' : ''}기본 통계 요약`;
+      byId('insight-summary').textContent = parts.join(' ');
+      byId('insight-observation').textContent = '';
+      byId('insight-suggestion').textContent = '';
+      byId('insight-note').textContent = '마지막으로 화면에 불러온 통계 기준입니다. 기록의 연관성이 인과관계나 안전한 섭취 시각을 확정하지는 않습니다.';
+      byId('insight-result').hidden = false;
+      byId('insight-status').textContent = '리포트 서버에 연결하지 못해 화면에 표시된 통계로 기본 요약을 제공합니다. 최신 기록은 연결 복구 후 다시 조회해 주세요.';
     } finally {
       clearTimeout(timer);
       if (id === insightRequestId) {
