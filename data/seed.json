@@ -1,0 +1,257 @@
+{
+  "description": "배포 데모용 시드 데이터. 서버 시작 시 records.json·sleep.json이 비어 있고 SEED_DEMO_DATA=true이면 오늘 날짜 기준으로 변환해 채운다. records: daysAgo+time(그날 HH:MM) 또는 minutesAgo(서버 시작 기준 N분 전). sleep: daysAgo = 기상한 날 (0 = 오늘 아침).",
+  "records": [
+    {
+      "daysAgo": 14,
+      "time": "09:00",
+      "drinkId": "starbucks-americano-tall",
+      "drinkName": "스타벅스 아메리카노 Tall",
+      "caffeineMg": 150
+    },
+    {
+      "daysAgo": 14,
+      "time": "14:30",
+      "drinkId": "starbucks-latte-tall",
+      "drinkName": "스타벅스 카페 라떼 Tall",
+      "caffeineMg": 75
+    },
+    {
+      "daysAgo": 13,
+      "time": "08:40",
+      "drinkId": "starbucks-americano-tall",
+      "drinkName": "스타벅스 아메리카노 Tall",
+      "caffeineMg": 150
+    },
+    {
+      "daysAgo": 12,
+      "time": "10:00",
+      "drinkId": "starbucks-americano-grande",
+      "drinkName": "스타벅스 아메리카노 Grande",
+      "caffeineMg": 225
+    },
+    {
+      "daysAgo": 12,
+      "time": "19:30",
+      "drinkId": "redbull-250",
+      "drinkName": "레드불 에너지 드링크",
+      "caffeineMg": 62.5
+    },
+    {
+      "daysAgo": 11,
+      "time": "09:20",
+      "drinkId": "starbucks-americano-tall",
+      "drinkName": "스타벅스 아메리카노 Tall",
+      "caffeineMg": 150
+    },
+    {
+      "daysAgo": 11,
+      "time": "15:00",
+      "drinkId": "espresso-1shot",
+      "drinkName": "에스프레소 1샷",
+      "caffeineMg": 75
+    },
+    {
+      "daysAgo": 10,
+      "time": "13:00",
+      "drinkId": "compose-americano-ice",
+      "drinkName": "컴포즈커피 아이스 아메리카노",
+      "caffeineMg": 156
+    },
+    {
+      "daysAgo": 10,
+      "time": "20:10",
+      "drinkId": "hot6-250",
+      "drinkName": "핫식스",
+      "caffeineMg": 62
+    },
+    {
+      "daysAgo": 9,
+      "time": "09:00",
+      "drinkId": "starbucks-americano-tall",
+      "drinkName": "스타벅스 아메리카노 Tall",
+      "caffeineMg": 150
+    },
+    {
+      "daysAgo": 8,
+      "time": "11:30",
+      "drinkId": "starbucks-latte-grande",
+      "drinkName": "스타벅스 카페 라떼 Grande",
+      "caffeineMg": 150
+    },
+    {
+      "daysAgo": 7,
+      "time": "09:10",
+      "drinkId": "starbucks-americano-venti",
+      "drinkName": "스타벅스 아메리카노 Venti",
+      "caffeineMg": 300
+    },
+    {
+      "daysAgo": 7,
+      "time": "17:40",
+      "drinkId": "starbucks-americano-tall",
+      "drinkName": "스타벅스 아메리카노 Tall",
+      "caffeineMg": 150
+    },
+    {
+      "daysAgo": 6,
+      "time": "08:50",
+      "drinkId": "starbucks-americano-tall",
+      "drinkName": "스타벅스 아메리카노 Tall",
+      "caffeineMg": 150
+    },
+    {
+      "daysAgo": 6,
+      "time": "21:00",
+      "drinkId": "cafe-americano-generic",
+      "drinkName": "카페 아메리카노 (일반 기준)",
+      "caffeineMg": 132
+    },
+    {
+      "daysAgo": 5,
+      "time": "09:30",
+      "drinkId": "starbucks-americano-tall",
+      "drinkName": "스타벅스 아메리카노 Tall",
+      "caffeineMg": 150
+    },
+    {
+      "daysAgo": 5,
+      "time": "13:30",
+      "drinkId": "espresso-1shot",
+      "drinkName": "에스프레소 1샷",
+      "caffeineMg": 75
+    },
+    {
+      "daysAgo": 4,
+      "time": "10:15",
+      "drinkId": "starbucks-americano-grande",
+      "drinkName": "스타벅스 아메리카노 Grande",
+      "caffeineMg": 225
+    },
+    {
+      "daysAgo": 3,
+      "time": "09:00",
+      "drinkId": "starbucks-americano-tall",
+      "drinkName": "스타벅스 아메리카노 Tall",
+      "caffeineMg": 150
+    },
+    {
+      "daysAgo": 3,
+      "time": "18:30",
+      "drinkId": "redbull-355",
+      "drinkName": "레드불 에너지 드링크",
+      "caffeineMg": 88.75
+    },
+    {
+      "daysAgo": 2,
+      "time": "08:45",
+      "drinkId": "starbucks-americano-tall",
+      "drinkName": "스타벅스 아메리카노 Tall",
+      "caffeineMg": 150
+    },
+    {
+      "daysAgo": 2,
+      "time": "14:00",
+      "drinkId": "starbucks-latte-tall",
+      "drinkName": "스타벅스 카페 라떼 Tall",
+      "caffeineMg": 75
+    },
+    {
+      "daysAgo": 1,
+      "time": "09:20",
+      "drinkId": "compose-americano-ice",
+      "drinkName": "컴포즈커피 아이스 아메리카노",
+      "caffeineMg": 156
+    },
+    {
+      "daysAgo": 1,
+      "time": "16:30",
+      "drinkId": "espresso-1shot",
+      "drinkName": "에스프레소 1샷",
+      "caffeineMg": 75
+    },
+    {
+      "minutesAgo": 300,
+      "drinkId": "starbucks-americano-tall",
+      "drinkName": "스타벅스 아메리카노 Tall",
+      "caffeineMg": 150
+    },
+    {
+      "minutesAgo": 90,
+      "drinkId": "starbucks-latte-tall",
+      "drinkName": "스타벅스 카페 라떼 Tall",
+      "caffeineMg": 75
+    }
+  ],
+  "sleep": [
+    {
+      "daysAgo": 13,
+      "sleepOnsetDifficulty": "easy",
+      "refreshScore": 4
+    },
+    {
+      "daysAgo": 12,
+      "sleepOnsetDifficulty": "easy",
+      "refreshScore": 5
+    },
+    {
+      "daysAgo": 11,
+      "sleepOnsetDifficulty": "hard",
+      "refreshScore": 2
+    },
+    {
+      "daysAgo": 10,
+      "sleepOnsetDifficulty": "normal",
+      "refreshScore": 4
+    },
+    {
+      "daysAgo": 9,
+      "sleepOnsetDifficulty": "hard",
+      "refreshScore": 2
+    },
+    {
+      "daysAgo": 8,
+      "sleepOnsetDifficulty": "easy",
+      "refreshScore": 5
+    },
+    {
+      "daysAgo": 7,
+      "sleepOnsetDifficulty": "easy",
+      "refreshScore": 4
+    },
+    {
+      "daysAgo": 6,
+      "sleepOnsetDifficulty": "hard",
+      "refreshScore": 2
+    },
+    {
+      "daysAgo": 5,
+      "sleepOnsetDifficulty": "hard",
+      "refreshScore": 1
+    },
+    {
+      "daysAgo": 4,
+      "sleepOnsetDifficulty": "easy",
+      "refreshScore": 4
+    },
+    {
+      "daysAgo": 3,
+      "sleepOnsetDifficulty": "easy",
+      "refreshScore": 5
+    },
+    {
+      "daysAgo": 2,
+      "sleepOnsetDifficulty": "normal",
+      "refreshScore": 3
+    },
+    {
+      "daysAgo": 1,
+      "sleepOnsetDifficulty": "easy",
+      "refreshScore": 4
+    },
+    {
+      "daysAgo": 0,
+      "sleepOnsetDifficulty": "normal",
+      "refreshScore": 4
+    }
+  ]
+}
