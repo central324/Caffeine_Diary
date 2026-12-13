@@ -160,6 +160,18 @@
             <tbody id="dashboard-table-body"></tbody>
           </table></div>
         </details>
+        <div class="weekly-insight" aria-labelledby="insight-title">
+          <h3 id="insight-title">AI 주간 인사이트 리포트</h3>
+          <button type="button" id="generate-insight-btn" class="btn btn-primary">선택 주간 분석하기</button>
+          <p id="insight-status" role="status" aria-live="polite">선택한 주간의 통계를 바탕으로 리포트를 만듭니다.</p>
+          <div id="insight-result" hidden>
+            <strong id="insight-mode"></strong>
+            <p id="insight-summary"></p>
+            <p id="insight-observation"></p>
+            <p id="insight-suggestion"></p>
+            <p id="insight-note" class="dashboard-note"></p>
+          </div>
+        </div>
       </div>
     </section>
   </main>

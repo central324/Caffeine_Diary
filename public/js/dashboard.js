@@ -7,6 +7,70 @@ document.addEventListener('DOMContentLoaded', () => {
   const actualButton = byId('show-actual-btn');
   let weeks = [];
   let requestId = 0;
+  let currentSource = 'actual';
+  let insightRequestId = 0;
+  let insightController;
+  const insightButton = byId('generate-insight-btn');
+
+  function resetInsight() {
+    ++insightRequestId;
+    insightController?.abort();
+    insightButton.disabled = false;
+    byId('insight-result').hidden = true;
+    byId('insight-result').removeAttribute('aria-busy');
+    byId('insight-status').textContent = '선택한 주간의 통계를 바탕으로 리포트를 만듭니다.';
+  }
+
+  async function generateInsight() {
+    const week = weeks[Number(select.value)];
+    if (!week || insightButton.disabled) return;
+    const id = ++insightRequestId;
+    const controller = new AbortController();
+    insightController = controller;
+    const timer = setTimeout(() => controller.abort(), 20000);
+    insightButton.disabled = true;
+    byId('insight-result').hidden = true;
+    byId('insight-result').setAttribute('aria-busy', 'true');
+    byId('insight-status').textContent = 'AI가 분석 중입니다…';
+    try {
+      const response = await fetch('/api/statistics/insights', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: currentSource, startDate: week.startDate }), signal: controller.signal,
+      });
+      const data = await response.json();
+      if (id !== insightRequestId) return;
+      if (!response.ok) throw new Error(data.message || '리포트를 불러오지 못했습니다.');
+      byId('insight-mode').textContent = `${currentSource === 'sample' ? '가상 샘플 · ' : ''}${data.mode === 'ai' ? 'AI 분석' : '기본 통계 요약'}`;
+      byId('insight-summary').textContent = data.summary;
+      byId('insight-observation').textContent = data.observation || '';
+      byId('insight-suggestion').textContent = data.suggestion ? `다음 기록 제안: ${data.suggestion}` : '';
+      byId('insight-note').textContent = data.note;
+      byId('insight-result').hidden = false;
+      byId('insight-status').textContent = data.mode === 'ai' ? `${week.startDate} ~ ${week.endDate} 분석 완료` : 'AI 분석을 사용할 수 없어 계산된 통계로 기본 요약을 표시합니다.';
+    } catch (error) {
+      if (id !== insightRequestId) return;
+      // 서버 연결 자체가 끊겨도 이미 화면에 받은 통계로 요약을 제공합니다.
+      const parts = [`${week.startDate} ~ ${week.endDate}의 표시된 기록 ${week.days.length}일 기준입니다.`];
+      if (week.averageCutoff) parts.push(`개운함 4점 이상인 날의 평균 마지막 섭취 시각은 ${week.averageCutoff}입니다.`);
+      for (const [key, label] of [['after18', '18시 이후 섭취한 날'], ['noAfter18', '18시 이후 섭취가 없는 날']]) {
+        const group = week.difficultyRates[key];
+        parts.push(group.totalDays ? `${label}은 ${group.totalDays}일 중 ${group.difficultDays}일 입면이 어려웠습니다(${group.rate}%).` : `${label}의 비교 자료는 없습니다.`);
+      }
+      byId('insight-mode').textContent = `${currentSource === 'sample' ? '가상 샘플 · ' : ''}기본 통계 요약`;
+      byId('insight-summary').textContent = parts.join(' ');
+      byId('insight-observation').textContent = '';
+      byId('insight-suggestion').textContent = '';
+      byId('insight-note').textContent = '마지막으로 화면에 불러온 통계 기준입니다. 기록의 연관성이 인과관계나 안전한 섭취 시각을 확정하지는 않습니다.';
+      byId('insight-result').hidden = false;
+      byId('insight-status').textContent = '리포트 서버에 연결하지 못해 화면에 표시된 통계로 기본 요약을 제공합니다. 최신 기록은 연결 복구 후 다시 조회해 주세요.';
+    } finally {
+      clearTimeout(timer);
+      if (id === insightRequestId) {
+        insightButton.disabled = false;
+        byId('insight-result').removeAttribute('aria-busy');
+      }
+    }
+  }
 
   function displayRate(group, rateId, countId) {
     byId(rateId).textContent = group.rate === null ? '데이터 부족' : `${group.rate}%`;
@@ -14,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderWeek() {
+    resetInsight();
     const week = weeks[Number(select.value)];
     if (!week) return;
     byId('average-cutoff').textContent = week.averageCutoff || '데이터 부족';
@@ -71,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadStatistics(source) {
+    resetInsight();
     const currentRequest = ++requestId;
     sampleButton.disabled = actualButton.disabled = true;
     byId('dashboard-status').textContent = '통계를 불러오는 중입니다.';
@@ -82,6 +148,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!response.ok) throw new Error(data.message || '통계 조회 실패');
       if (currentRequest !== requestId) return;
       weeks = data.weeks;
+      currentSource = data.source;
       byId('dashboard-source').textContent = data.source === 'sample' ? '샘플 · 가상 데이터' : '실제 기록';
       byId('dashboard-source').classList.toggle('is-sample', data.source === 'sample');
       actualButton.hidden = data.source !== 'sample';
@@ -109,5 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
   sampleButton.addEventListener('click', () => loadStatistics('sample'));
   actualButton.addEventListener('click', () => loadStatistics('actual'));
   select.addEventListener('change', renderWeek);
+  insightButton.addEventListener('click', generateInsight);
+  document.addEventListener('caffeine:records-changed', () => loadStatistics(currentSource));
   loadStatistics('actual');
 });
