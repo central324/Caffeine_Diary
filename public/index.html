@@ -53,6 +53,30 @@
     <section id="section-intake" aria-labelledby="intake-title">
       <h2 id="intake-title">카페인 섭취 기록</h2>
 
+      <!-- 자연어 입력 (LLM): 분석 → 확인 → 저장 -->
+      <div id="nl-box" class="nl-box">
+        <form id="nl-form" novalidate>
+          <label for="nl-input" class="nl-label">한 문장으로 입력</label>
+          <div class="nl-row">
+            <input type="text" id="nl-input" maxlength="300" autocomplete="off"
+              placeholder="예: 점심 12시에 스벅 아아 톨, 4시에 핫식스">
+            <button type="submit" id="nl-submit" class="btn btn-primary">분석</button>
+          </div>
+          <p id="nl-status" class="intake-status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div id="nl-preview" class="nl-preview" hidden>
+          <p class="nl-preview-title">이렇게 기록할까요? 저장 전에 시각과 함량을 확인하세요.</p>
+          <ul id="nl-items" class="intake-list nl-items"></ul>
+          <ul id="nl-warnings" class="nl-warnings"></ul>
+          <div class="intake-actions">
+            <button type="button" id="nl-save" class="btn btn-primary">모두 저장</button>
+            <button type="button" id="nl-cancel" class="btn btn-outline">취소</button>
+          </div>
+        </div>
+      </div>
+      <p class="nl-divider"><span>또는 직접 선택</span></p>
+
       <form id="intake-form" novalidate>
         <div class="form-group">
           <label for="drink-select">음료</label>
@@ -184,6 +208,7 @@
   <!-- 담당자별 JS 스크립트 분리 연결 -->
   <script src="js/main.js"></script>      <!-- 담당 A 전용 -->
   <script src="js/input.js"></script>     <!-- 담당 B 전용 -->
+  <script src="js/nl-input.js"></script>  <!-- 담당 B 전용 (자연어 입력) -->
   <script src="js/dashboard.js"></script> <!-- 담당 C 전용 -->
 </body>
 </html>

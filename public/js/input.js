@@ -408,6 +408,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!inside) closeSleepModal();
   });
 
+  // 자연어 입력(nl-input.js)에서 저장 후 목록 갱신에 사용
+  window.CaffeineIntake = {
+    refreshToday: loadTodayRecords,
+    notifyRecordsChanged,
+    formatMg,
+    focusManualForm: () => els.drinkSelect.focus(),
+  };
+
   els.intakeTime.value = localDateTimeInputValue();
   loadDrinks();
   loadTodayRecords();
