@@ -22,4 +22,7 @@
 .dashboard-details table { width: 100%; border-collapse: collapse; margin-top: 10px; white-space: nowrap; }
 .dashboard-details th, .dashboard-details td { padding: 8px; text-align: left; border-bottom: 1px solid var(--border-color); }
 #section-dashboard button:disabled { opacity: .6; cursor: wait; }
+.weekly-insight { margin-top: 24px; padding: 18px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-color); }
+.weekly-insight p { margin-top: 12px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+#insight-status { color: var(--text-muted); font-size: .85rem; }
 @media (max-width: 480px) { #section-dashboard { padding: 20px 14px; } .dashboard-toolbar .btn { padding: 8px 10px; font-size: .8rem; } }

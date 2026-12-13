@@ -7,6 +7,57 @@ document.addEventListener('DOMContentLoaded', () => {
   const actualButton = byId('show-actual-btn');
   let weeks = [];
   let requestId = 0;
+  let currentSource = 'actual';
+  let insightRequestId = 0;
+  let insightController;
+  const insightButton = byId('generate-insight-btn');
+
+  function resetInsight() {
+    ++insightRequestId;
+    insightController?.abort();
+    insightButton.disabled = false;
+    byId('insight-result').hidden = true;
+    byId('insight-result').removeAttribute('aria-busy');
+    byId('insight-status').textContent = '선택한 주간의 통계를 바탕으로 리포트를 만듭니다.';
+  }
+
+  async function generateInsight() {
+    const week = weeks[Number(select.value)];
+    if (!week || insightButton.disabled) return;
+    const id = ++insightRequestId;
+    const controller = new AbortController();
+    insightController = controller;
+    const timer = setTimeout(() => controller.abort(), 20000);
+    insightButton.disabled = true;
+    byId('insight-result').hidden = true;
+    byId('insight-result').setAttribute('aria-busy', 'true');
+    byId('insight-status').textContent = 'AI가 분석 중입니다…';
+    try {
+      const response = await fetch('/api/statistics/insights', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: currentSource, startDate: week.startDate }), signal: controller.signal,
+      });
+      const data = await response.json();
+      if (id !== insightRequestId) return;
+      if (!response.ok) throw new Error(data.message || '리포트를 불러오지 못했습니다.');
+      byId('insight-mode').textContent = `${currentSource === 'sample' ? '가상 샘플 · ' : ''}${data.mode === 'ai' ? 'AI 분석' : '기본 통계 요약'}`;
+      byId('insight-summary').textContent = data.summary;
+      byId('insight-observation').textContent = data.observation || '';
+      byId('insight-suggestion').textContent = data.suggestion ? `다음 기록 제안: ${data.suggestion}` : '';
+      byId('insight-note').textContent = data.note;
+      byId('insight-result').hidden = false;
+      byId('insight-status').textContent = data.mode === 'ai' ? `${week.startDate} ~ ${week.endDate} 분석 완료` : 'AI 분석을 사용할 수 없어 계산된 통계로 기본 요약을 표시합니다.';
+    } catch (error) {
+      if (id !== insightRequestId) return;
+      byId('insight-status').textContent = error.name === 'AbortError' ? '응답이 지연되고 있습니다. 잠시 후 다시 시도해 주세요.' : error.message;
+    } finally {
+      clearTimeout(timer);
+      if (id === insightRequestId) {
+        insightButton.disabled = false;
+        byId('insight-result').removeAttribute('aria-busy');
+      }
+    }
+  }
 
   function displayRate(group, rateId, countId) {
     byId(rateId).textContent = group.rate === null ? '데이터 부족' : `${group.rate}%`;
@@ -14,6 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderWeek() {
+    resetInsight();
     const week = weeks[Number(select.value)];
     if (!week) return;
     byId('average-cutoff').textContent = week.averageCutoff || '데이터 부족';
@@ -71,6 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function loadStatistics(source) {
+    resetInsight();
     const currentRequest = ++requestId;
     sampleButton.disabled = actualButton.disabled = true;
     byId('dashboard-status').textContent = '통계를 불러오는 중입니다.';
@@ -82,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!response.ok) throw new Error(data.message || '통계 조회 실패');
       if (currentRequest !== requestId) return;
       weeks = data.weeks;
+      currentSource = data.source;
       byId('dashboard-source').textContent = data.source === 'sample' ? '샘플 · 가상 데이터' : '실제 기록';
       byId('dashboard-source').classList.toggle('is-sample', data.source === 'sample');
       actualButton.hidden = data.source !== 'sample';
@@ -109,5 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
   sampleButton.addEventListener('click', () => loadStatistics('sample'));
   actualButton.addEventListener('click', () => loadStatistics('actual'));
   select.addEventListener('change', renderWeek);
+  insightButton.addEventListener('click', generateInsight);
+  document.addEventListener('caffeine:records-changed', () => loadStatistics(currentSource));
   loadStatistics('actual');
 });
