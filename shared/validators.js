@@ -11,7 +11,10 @@ const ISO_WITH_OFFSET = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 function isValidIsoDateTime(value) {
-  return typeof value === 'string' && ISO_WITH_OFFSET.test(value) && !Number.isNaN(Date.parse(value));
+  return typeof value === 'string'
+    && ISO_WITH_OFFSET.test(value)
+    && isValidDate(value.slice(0, 10))
+    && !Number.isNaN(Date.parse(value));
 }
 
 function isValidDate(value) {
@@ -72,7 +75,7 @@ function validateIntake(body, drinks) {
   }
 
   if (!isValidIsoDateTime(input.intakeTime)) {
-    errors.push('intakeTime은 오프셋이 포함된 ISO 형식이어야 합니다. 예: 2026-11-16T14:30:00+09:00');
+    errors.push('intakeTime은 유효한 날짜, 시각과 오프셋이 포함된 ISO 형식이어야 합니다. 예: 2026-11-16T14:30:00+09:00');
   }
 
   if (errors.length > 0) return { ok: false, errors };
